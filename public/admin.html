@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Школьный канал | Админка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Ивенты</a>
+    <a href="messages.html">Анонимно</a>
+    <a href="polls.html">Голосования</a>
+    <a href="clubs.html">Клубы</a>
+    <a href="admin.html">Админ</a>
+  </nav>
+
+  <main>
+    <div id="login-section">
+      <h1>Вход для админов</h1>
+      <form id="login-form" style="display: flex; flex-direction: column; gap: 15px; max-width: 300px;">
+        <input type="text" id="login" placeholder="Логин" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+        <input type="password" id="password" placeholder="Пароль" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+        <button type="submit" style="padding: 10px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Войти</button>
+      </form>
+      <p id="login-error" style="color: red; margin-top: 10px;"></p>
+    </div>
+
+    <div id="admin-panel" style="display: none;">
+      <h1>Панель управления</h1>
+      <p>Вы вошли как: <strong id="user-login"></strong> (<span id="user-role"></span>)</p>
+      <button id="logout-btn" style="padding: 8px 15px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">Выйти</button>
+      
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+
+      <!-- Блок для Парламента -->
+      <div id="inbox-title" style="display: none;">
+        <h2>Входящие сообщения (Анонимки)</h2>
+      </div>
+      <div id="inbox-list" style="margin-top: 15px; display: none;">
+        <p>Загрузка...</p>
+      </div>
+
+      <!-- Блок для Клубов -->
+<div id="clubs-manager" style="display: none; margin-top: 20px;">
+  <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+  <h2>Управление клубами</h2>
+  <form id="club-form" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+    <input type="text" id="club-name" placeholder="Название клуба" required style="padding: 10px;">
+    <input type="text" id="club-desc" placeholder="Краткое описание" required style="padding: 10px;">
+    <input type="text" id="club-schedule" placeholder="Расписание" required style="padding: 10px;">
+    <input type="text" id="club-contact" placeholder="Контакт для связи" required style="padding: 10px;">
+    <button type="submit" style="padding: 10px; background: #9b59b6; color: white; border: none; border-radius: 5px; cursor: pointer;">Добавить клуб</button>
+  </form>
+  <p id="club-status" style="margin-top: 10px; font-weight: bold;"></p>
+</div>
+
+      <!-- Блок для Ивентов (для обоих) -->
+      <div id="events-manager" style="display: none; margin-top: 20px;">
+        <h2>Добавить новый ивент</h2>
+        <form id="event-form" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+          <input type="text" id="event-title" placeholder="Название ивента" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+          <textarea id="event-desc" placeholder="Описание" rows="3" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: inherit;"></textarea>
+          <input type="date" id="event-date" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+          <button type="submit" style="padding: 10px; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer;">Опубликовать ивент</button>
+        </form>
+        <p id="event-status" style="margin-top: 10px; font-weight: bold;"></p>
+      </div>
+    </div>
+  </main>
+<!-- Блок для Голосований -->
+<div id="polls-manager" style="display: none; margin-top: 20px;">
+  <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+  <!-- Блок для Заявок (для лидера и админов) -->
+<div id="applications-section" style="display: none; margin-top: 30px;">
+  <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+  <h2>Заявки в мой клуб</h2>
+  <div id="applications-list"></div>
+</div>
+  <h2>Создать голосование</h2>
+  <form id="poll-form" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+    <input type="text" id="poll-question" placeholder="Вопрос (например: Где провести выпускной?)" required style="padding: 10px;">
+    <input type="text" id="poll-opt1" placeholder="Вариант 1" required style="padding: 10px;">
+    <input type="text" id="poll-opt2" placeholder="Вариант 2" required style="padding: 10px;">
+    <input type="text" id="poll-opt3" placeholder="Вариант 3 (необязательно)" style="padding: 10px;">
+    <button type="submit" style="padding: 10px; background: #8e44ad; color: white; border: none; border-radius: 5px; cursor: pointer;">Создать опрос</button>
+  </form>
+  <p id="poll-status" style="margin-top: 10px; font-weight: bold;"></p>
+</div>
+  <script src="app.js"></script>
+</body>
+</html>

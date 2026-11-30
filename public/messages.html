@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Школьный канал | Анонимно</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Ивенты</a>
+    <a href="messages.html">Анонимно</a>
+    <a href="polls.html">Голосования</a>
+    <a href="clubs.html">Клубы</a>
+    <a href="admin.html">Админ</a>
+  </nav>
+
+  <main>
+    <h1>Анонимное сообщение</h1>
+    <p style="margin-bottom: 15px; color: #666;">
+      ⚠️ Не спамь и не матерись. Сообщения читает только ученический парламент.
+    </p>
+    
+    <form id="message-form">
+      <textarea id="message-text" rows="6" placeholder="Напиши, что хочешь..." style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-family: inherit;" required></textarea>
+      <button type="submit" style="margin-top: 10px; padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Отправить</button>
+    </form>
+    
+    <div id="status-msg" style="margin-top: 15px; font-weight: bold;"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
