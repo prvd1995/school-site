@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var loginSection = document.getElementById('login-section');
   var loginError = document.getElementById('login-error');
 
+
   function checkAuth() {
     fetch('/api/me').then(function(res) { return res.json(); }).then(function(data) {
       if (data.user) {
@@ -21,12 +22,13 @@ document.addEventListener('DOMContentLoaded', function() {
           var pollsManager = document.getElementById('polls-manager');
           var clubsManager = document.getElementById('clubs-manager');
 
+
           if (data.user.role === 'parliament' || data.user.role === 'zavuch' || data.user.role === 'leader') {
               if(eventsManager) eventsManager.style.display = 'block';
               if(pollsManager) pollsManager.style.display = 'block';
               if(clubsManager) clubsManager.style.display = 'block';
+              loadApplications(); 
 
-    loadApplications(); // <-- ВОТ ЭТА СТРОЧКА
 
               if(data.user.role === 'parliament') {
                   if(inboxTitle) inboxTitle.style.display = 'block';
@@ -48,6 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   checkAuth(); 
 
+
   // 2. ВХОД
   if (loginForm) {
     loginForm.addEventListener('submit', function(e) {
@@ -62,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
   // 3. ВЫХОД
   var logoutBtn = document.getElementById('logout-btn');
   if (logoutBtn) {
@@ -70,7 +74,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // 4. АНОНИМКИ (Модерация)
+
+  // 4. АНОНИМКИ
   function loadInbox() {
     var inboxList = document.getElementById('inbox-list');
     if (!inboxList) return;
@@ -92,6 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
   window.moderateMsg = function(id, action) {
     if (action === 'delete' && !confirm('Удалить сообщение навсегда?')) return;
     fetch('/api/messages/' + id + '/moderate', {
@@ -99,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function() {
       body: JSON.stringify({ action: action })
     }).then(function() { loadInbox(); });
   };
+
 
   // 5. ОТПРАВКА АНОНИМКИ
   var messageForm = document.getElementById('message-form');
@@ -117,14 +124,26 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // 6. ФОРМЫ В АДМИНКЕ (Ивенты, Опросы, Клубы)
+
+  // 6. ДОБАВЛЕНИЕ ИВЕНТА (С ФОТО)
   var eventForm = document.getElementById('event-form');
   if (eventForm) {
     eventForm.addEventListener('submit', function(e) {
       e.preventDefault();
+      var formData = new FormData();
+      formData.append('title', document.getElementById('event-title').value);
+      formData.append('description', document.getElementById('event-desc').value);
+      formData.append('event_date', document.getElementById('event-date').value);
+      
+      var fileInput = document.getElementById('event-image');
+      if (fileInput && fileInput.files[0]) {
+        formData.append('image', fileInput.files[0]);
+      }
+
+
       fetch('/api/events', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: document.getElementById('event-title').value, description: document.getElementById('event-desc').value, event_date: document.getElementById('event-date').value })
+        method: 'POST',
+        body: formData 
       }).then(function(res) { return res.json(); }).then(function(data) {
         var status = document.getElementById('event-status');
         if (data.ok) { status.style.color = 'green'; status.textContent = 'Ивент добавлен!'; eventForm.reset(); }
@@ -133,6 +152,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
+  // 7. СОЗДАНИЕ ОПРОСА
   var pollForm = document.getElementById('poll-form');
   if (pollForm) {
     pollForm.addEventListener('submit', function(e) {
@@ -152,6 +173,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
+  // 8. СОЗДАНИЕ КЛУБА
   var clubForm = document.getElementById('club-form');
   if (clubForm) {
     clubForm.addEventListener('submit', function(e) {
@@ -172,7 +195,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // 7. ИВЕНТЫ (Публичная часть)
+
+  // 9. ИВЕНТЫ (ПУБЛИЧНАЯ ЧАСТЬ)
   var eventsList = document.getElementById('events-list');
   if (eventsList) {
     fetch('/api/me').then(function(res) { return res.json(); }).then(function(authData) {
@@ -182,7 +206,10 @@ document.addEventListener('DOMContentLoaded', function() {
         var html = '';
         for (var i = 0; i < events.length; i++) {
           var ev = events[i];
+          var imgHtml = ev.image_url ? '<img src="' + ev.image_url + '" style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 5px; margin-bottom: 15px;">' : '';
+          
           html += '<div class="card" style="position: relative;">';
+          html += imgHtml; 
           html += '<h3>' + ev.title + '</h3><p>' + ev.description + '</p><small>Дата: ' + ev.event_date + '</small>';
           if (isAdmin) html += '<button onclick="deleteEvent(' + ev.id + ')" style="position: absolute; top: 10px; right: 10px; background: #e74c3c; color: white; border: none; border-radius: 3px; padding: 5px 10px; cursor: pointer;">🗑 Удалить</button>';
           html += '</div>';
@@ -192,16 +219,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
   window.deleteEvent = function(id) {
     if (!confirm('Удалить ивент?')) return;
     fetch('/api/events/' + id, { method: 'DELETE' }).then(function() { location.reload(); });
   };
 
-  // 8. ГОЛОСОВАНИЯ (Публичная часть)
+
+  // 10. ГОЛОСОВАНИЯ (ПУБЛИЧНАЯ ЧАСТЬ)
   var pollsList = document.getElementById('polls-list');
-  if (pollsList) {
-    loadPolls();
-  }
+  if (pollsList) { loadPolls(); }
+
 
   function loadPolls() {
     fetch('/api/me').then(function(res) { return res.json(); }).then(function(authData) {
@@ -229,6 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
   window.vote = function(pollId, optionId) {
     fetch('/api/polls/' + pollId + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ option_id: optionId }) })
       .then(function(res) { return res.json(); }).then(function(data) {
@@ -236,21 +265,21 @@ document.addEventListener('DOMContentLoaded', function() {
       });
   };
 
+
   window.deletePoll = function(id) {
     if (!confirm('Удалить опрос?')) return;
     fetch('/api/polls/' + id, { method: 'DELETE' }).then(function() { loadPolls(); });
   };
 
-  // 9. КЛУБЫ (Публичная часть)
+
+  // 11. КЛУБЫ (ПУБЛИЧНАЯ ЧАСТЬ)
   var clubsList = document.getElementById('clubs-list');
-  if (clubsList) {
-    loadClubs();
-  }
+  if (clubsList) { loadClubs(); }
+
 
   function loadClubs() {
     fetch('/api/me').then(function(res) { return res.json(); }).then(function(authData) {
       var isAdmin = authData.user && (authData.user.role === 'parliament' || authData.user.role === 'zavuch');
-      
       fetch('/api/clubs').then(function(res) { return res.json(); }).then(function(clubs) {
         if (clubs.length === 0) { clubsList.innerHTML = '<p>Пока нет клубов.</p>'; return; }
         var html = '';
@@ -262,10 +291,7 @@ document.addEventListener('DOMContentLoaded', function() {
           html += '<p><strong>Расписание:</strong> ' + c.schedule + '</p>';
           html += '<p style="color: #666;"><strong>Контакт:</strong> ' + c.contact + '</p>';
           html += '<button onclick="applyToClub(' + c.id + ', \'' + c.name + '\')" style="padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">✉️ Подать заявку</button>';
-          
-          if (isAdmin) {
-            html += '<button onclick="deleteClub(' + c.id + ')" style="position: absolute; top: 15px; right: 15px; background: #e74c3c; color: white; border: none; border-radius: 3px; padding: 5px 10px; cursor: pointer;">🗑 Удалить</button>';
-          }
+          if (isAdmin) html += '<button onclick="deleteClub(' + c.id + ')" style="position: absolute; top: 15px; right: 15px; background: #e74c3c; color: white; border: none; border-radius: 3px; padding: 5px 10px; cursor: pointer;">🗑 Удалить</button>';
           html += '</div>';
         }
         clubsList.innerHTML = html;
@@ -273,24 +299,84 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+
   window.deleteClub = function(id) {
-    if (!confirm('Удалить этот клуб?')) return;
-    fetch('/api/clubs/' + id, { method: 'DELETE' })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data.ok) { loadClubs(); } 
-        else { alert('Ошибка: ' + data.error); }
-      });
+    if (!confirm('Удалить клуб?')) return;
+    fetch('/api/clubs/' + id, { method: 'DELETE' }).then(function() { loadClubs(); });
   };
+
 
   window.applyToClub = function(id, name) {
-    alert('Вы нажали "Подать заявку" в клуб "' + name + '". Скоро здесь появится анкета!');
+    document.getElementById('apply-modal').style.display = 'flex';
+    document.getElementById('modal-club-name').textContent = 'Заявка в клуб "' + name + '"';
+    document.getElementById('apply-club-id').value = id;
+    document.getElementById('apply-status').textContent = '';
   };
 
-  // 10. СОЗДАНИЕ КЛУБА С РЕГИСТРАЦИЕЙ
+
+  var closeModal = document.getElementById('close-modal');
+  if (closeModal) {
+    closeModal.addEventListener('click', function() {
+      document.getElementById('apply-modal').style.display = 'none';
+    });
+  }
+
+
+  var applyForm = document.getElementById('apply-form');
+  if (applyForm) {
+    applyForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var status = document.getElementById('apply-status');
+      status.style.color = 'blue';
+      status.textContent = 'Отправляем...';
+
+
+      fetch('/api/clubs/apply', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          club_id: document.getElementById('apply-club-id').value,
+          student_name: document.getElementById('app-name').value,
+          student_class: document.getElementById('app-class').value,
+          student_age: document.getElementById('app-age').value,
+          message: document.getElementById('app-msg').value
+        })
+      }).then(function(res) { return res.json(); }).then(function(data) {
+        if (data.ok) {
+          status.style.color = 'green';
+          status.textContent = 'Заявка отправлена!';
+          applyForm.reset();
+          setTimeout(function() { document.getElementById('apply-modal').style.display = 'none'; }, 3000);
+        } else {
+          status.style.color = 'red';
+          status.textContent = 'Ошибка: ' + data.error;
+        }
+      });
+    });
+  }
+
+
+  function loadApplications() {
+    var list = document.getElementById('applications-list');
+    if (!list) return;
+    fetch('/api/clubs/applications').then(function(res) { return res.json(); }).then(function(apps) {
+      if (apps.error) { return; }
+      if (apps.length === 0) { list.innerHTML = '<p>Пока нет новых заявок.</p>'; return; }
+      var html = '';
+      for (var i = 0; i < apps.length; i++) {
+        var a = apps[i];
+        html += '<div class="card" style="background: #fff; border-left: 4px solid #2ecc71; padding: 15px; margin-bottom: 10px;">';
+        html += '<h4>Клуб: ' + a.club_name + '</h4>';
+        html += '<p><strong>Ученик:</strong> ' + a.student_name + ' (' + a.student_class + ', ' + a.student_age + ' лет)</p>';
+        html += '<p><strong>Сообщение:</strong> ' + a.message + '</p>';
+        html += '</div>';
+      }
+      list.innerHTML = html;
+    });
+  }
+
+
   var btnCreate = document.getElementById('btn-create-club');
   var createSection = document.getElementById('create-club-section');
-  
   if (btnCreate) {
     btnCreate.addEventListener('click', function() {
       createSection.style.display = 'block';
@@ -298,6 +384,7 @@ document.addEventListener('DOMContentLoaded', function() {
       window.scrollTo(0, document.body.scrollHeight); 
     });
   }
+
 
   var newClubForm = document.getElementById('new-club-form');
   if (newClubForm) {
@@ -307,9 +394,9 @@ document.addEventListener('DOMContentLoaded', function() {
       status.style.color = 'blue';
       status.textContent = 'Создаем...';
 
+
       fetch('/api/clubs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           login: document.getElementById('new-leader-login').value,
           password: document.getElementById('new-leader-pass').value,
@@ -321,7 +408,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }).then(function(res) { return res.json(); }).then(function(data) {
         if (data.ok) {
           status.style.color = 'green';
-          status.textContent = 'Клуб успешно создан! Теперь вы можете войти в Админку под своим логином.';
+          status.textContent = 'Клуб успешно создан!';
           newClubForm.reset();
           loadClubs();
         } else {
@@ -331,80 +418,6 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     });
   }
-// 11. ЗАЯВКИ В КЛУБЫ
-window.applyToClub = function(id, name) {
-  document.getElementById('apply-modal').style.display = 'flex';
-  document.getElementById('modal-club-name').textContent = 'Заявка в клуб "' + name + '"';
-  document.getElementById('apply-club-id').value = id;
-  document.getElementById('apply-status').textContent = '';
-};
 
-var closeModal = document.getElementById('close-modal');
-if (closeModal) {
-  closeModal.addEventListener('click', function() {
-    document.getElementById('apply-modal').style.display = 'none';
-  });
-}
 
-var applyForm = document.getElementById('apply-form');
-if (applyForm) {
-  applyForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var status = document.getElementById('apply-status');
-    status.style.color = 'blue';
-    status.textContent = 'Отправляем...';
-
-    fetch('/api/clubs/apply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        club_id: document.getElementById('apply-club-id').value,
-        student_name: document.getElementById('app-name').value,
-        student_class: document.getElementById('app-class').value,
-        student_age: document.getElementById('app-age').value,
-        message: document.getElementById('app-msg').value
-      })
-    }).then(function(res) { return res.json(); }).then(function(data) {
-      if (data.ok) {
-        status.style.color = 'green';
-        status.textContent = 'Заявка успешно отправлена! Лидер клуба скоро свяжется с вами.';
-        applyForm.reset();
-        setTimeout(function() { document.getElementById('apply-modal').style.display = 'none'; }, 3000);
-      } else {
-        status.style.color = 'red';
-        status.textContent = 'Ошибка: ' + data.error;
-      }
-    });
-  });
-}
-
-function loadApplications() {
-  var list = document.getElementById('applications-list');
-  var section = document.getElementById('applications-section');
-  if (!list) return;
-
-  fetch('/api/clubs/applications').then(function(res) { return res.json(); }).then(function(apps) {
-    if (apps.error) {
-      section.style.display = 'none';
-      return;
-    }
-    if (apps.length === 0) {
-      section.style.display = 'block';
-      list.innerHTML = '<p>Пока нет новых заявок.</p>';
-      return;
-    }
-    section.style.display = 'block';
-    var html = '';
-    for (var i = 0; i < apps.length; i++) {
-      var a = apps[i];
-      html += '<div class="card" style="background: #fff; border-left: 4px solid #2ecc71; padding: 15px; margin-bottom: 10px;">';
-      html += '<h4>Клуб: ' + a.club_name + '</h4>';
-      html += '<p><strong>Ученик:</strong> ' + a.student_name + ' (' + a.student_class + ', ' + a.student_age + ' лет)</p>';
-      html += '<p><strong>Сообщение:</strong> ' + a.message + '</p>';
-      html += '<small style="color: #888;">' + a.created_at + '</small>';
-      html += '</div>';
-    }
-    list.innerHTML = html;
-  });
-}
 });
